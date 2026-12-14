@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Comparing two monitoring policies on a real recording</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Comparing two monitoring policies on a real
+recording</h1>
+
+
+
+<p>This vignette runs a complete comparison on record 04015 of the
+MIT-BIH Atrial Fibrillation Database (Moody and Mark 1983; PhysioNet,
+Open Data Commons Attribution License 1.0), which ships with the package
+as annotation files. The detector input is the database’s unaudited beat
+annotation stream, so no reference information reaches the detector.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(timeledger)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>ext <span class="ot">&lt;-</span> <span class="cf">function</span>(f) <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, f, <span class="at">package =</span> <span class="st">&quot;timeledger&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>hea <span class="ot">&lt;-</span> <span class="fu">read_wfdb_header</span>(<span class="fu">ext</span>(<span class="st">&quot;04015.hea&quot;</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>atr <span class="ot">&lt;-</span> <span class="fu">read_wfdb_ann</span>(<span class="fu">ext</span>(<span class="st">&quot;04015.atr&quot;</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>qrs <span class="ot">&lt;-</span> <span class="fu">read_wfdb_ann</span>(<span class="fu">ext</span>(<span class="st">&quot;04015.qrs&quot;</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>beats <span class="ot">&lt;-</span> <span class="fu">wfdb_beats</span>(qrs, hea<span class="sc">$</span>fs)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fs =</span> hea<span class="sc">$</span>fs, <span class="at">hours =</span> hea<span class="sc">$</span>n_samples <span class="sc">/</span> hea<span class="sc">$</span>fs <span class="sc">/</span> <span class="dv">3600</span>, <span class="at">beats =</span> <span class="fu">nrow</span>(beats),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">last_beat_hours =</span> <span class="fu">max</span>(beats<span class="sc">$</span>time) <span class="sc">/</span> <span class="dv">3600</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;              fs           hours           beats last_beat_hours </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;      250.000000       10.228622    44005.000000        9.999934</span></span></code></pre></div>
+<p>Beats stop at 10.0 hours here, roughly 14 minutes short of the end of
+the signal. We mark that tail as unavailable input in the observation
+table, so it is not scored as “no AF”.</p>
+<div id="reference" class="section level2">
+<h2>Reference</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">wfdb_rhythm_intervals</span>(atr, <span class="st">&quot;04015&quot;</span>, hea<span class="sc">$</span>fs, hea<span class="sc">$</span>n_samples)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">head</span>(ref)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   record   start     end start_sample end_sample        label</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; 1  04015   0.000   0.120            0         30 (unlabelled)</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 2  04015   0.120 410.336           30     102584           (N</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 3  04015 410.336 478.416       102584     119604        (AFIB</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 4  04015 478.416 487.092       119604     121773           (N</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 5  04015 487.092 488.776       121773     122194        (AFIB</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 6  04015 488.776 533.392       122194     133348           (N</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">table</span>(ref<span class="sc">$</span>label)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;        (AFIB           (N (unlabelled) </span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;            7            8            1</span></span></code></pre></div>
+<p>The few samples before the first rhythm annotation have no stated
+rhythm and are labelled <code>&quot;(unlabelled)&quot;</code>; we treat them as
+unknown.</p>
+</div>
+<div id="a-small-rr-irregularity-detector-with-two-operating-policies" class="section level2">
+<h2>A small RR-irregularity detector with two operating policies</h2>
+<p>A 64-beat window is scored every 8 beats from past beats only. The
+window is called AF when the normalised RMSSD of its RR intervals
+exceeds 0.1. Policy B additionally abstains when more than 5% of the
+window’s RR intervals are implausible (outside 0.3 to 2 s). These are
+two policies of one detector, written for this vignette; they are not a
+validated AF detector.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>bt <span class="ot">&lt;-</span> beats<span class="sc">$</span>time</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>rr <span class="ot">&lt;-</span> <span class="fu">diff</span>(bt)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>ends <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">64</span>, <span class="fu">length</span>(rr), <span class="at">by =</span> <span class="dv">8</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>stat <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">vapply</span>(ends, <span class="cf">function</span>(e) {</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  x <span class="ot">&lt;-</span> rr[(e <span class="sc">-</span> <span class="dv">63</span>)<span class="sc">:</span>e]</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">nrmssd =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(<span class="fu">diff</span>(x)<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> <span class="fu">mean</span>(x),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>    <span class="at">implausible =</span> <span class="fu">mean</span>(x <span class="sc">&lt;</span> <span class="fl">0.3</span> <span class="sc">|</span> x <span class="sc">&gt;</span> <span class="dv">2</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">2</span>)))</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>resp_a <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(stat[, <span class="st">&quot;nrmssd&quot;</span>] <span class="sc">&gt;</span> <span class="fl">0.1</span>, <span class="st">&quot;positive&quot;</span>, <span class="st">&quot;negative&quot;</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>resp_b <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(stat[, <span class="st">&quot;implausible&quot;</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>, <span class="st">&quot;abstain&quot;</span>, resp_a)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>T_end <span class="ot">&lt;-</span> hea<span class="sc">$</span>n_samples <span class="sc">/</span> hea<span class="sc">$</span>fs</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  <span class="fu">tl_from_windows</span>(<span class="st">&quot;04015&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="at">decided_at =</span> bt[ends <span class="sc">+</span> <span class="dv">1</span>], <span class="at">response =</span> resp_a,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>                  <span class="at">until =</span> <span class="fu">max</span>(bt)),</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  <span class="fu">tl_from_windows</span>(<span class="st">&quot;04015&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="at">decided_at =</span> bt[ends <span class="sc">+</span> <span class="dv">1</span>], <span class="at">response =</span> resp_b,</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>                  <span class="at">reason =</span> <span class="fu">ifelse</span>(resp_b <span class="sc">==</span> <span class="st">&quot;abstain&quot;</span>, <span class="st">&quot;implausible RR&quot;</span>, <span class="cn">NA</span>),</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>                  <span class="at">until =</span> <span class="fu">max</span>(bt)))</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">record =</span> <span class="st">&quot;04015&quot;</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">min</span>(bt), <span class="fu">max</span>(bt)),</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>                  <span class="at">end =</span> <span class="fu">c</span>(<span class="fu">min</span>(bt), <span class="fu">max</span>(bt), T_end),</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>                  <span class="at">status =</span> <span class="fu">c</span>(<span class="st">&quot;unavailable&quot;</span>, <span class="st">&quot;available&quot;</span>, <span class="st">&quot;unavailable&quot;</span>),</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>                  <span class="at">reason =</span> <span class="fu">c</span>(<span class="st">&quot;beats not started&quot;</span>, <span class="cn">NA</span>, <span class="st">&quot;beat stream ended&quot;</span>))</span></code></pre></div>
+</div>
+<div id="ledger-metrics-and-comparison" class="section level2">
+<h2>Ledger, metrics and comparison</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>rec <span class="ot">&lt;-</span> <span class="fu">tl_records</span>(<span class="st">&quot;04015&quot;</span>, <span class="dv">0</span>, T_end, <span class="at">fs =</span> hea<span class="sc">$</span>fs, <span class="at">n_samples =</span> hea<span class="sc">$</span>n_samples)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>led <span class="ot">&lt;-</span> <span class="fu">tl_ledger</span>(rec, ref, pred, <span class="at">observation =</span> obs, <span class="at">event =</span> <span class="st">&quot;(AFIB&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                 <span class="at">unknown =</span> <span class="st">&quot;(unlabelled)&quot;</span>, <span class="at">missing =</span> <span class="st">&quot;abstain&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">tl_check</span>(led)<span class="sc">$</span>ok)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">summary</span>(led, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;response&quot;</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   detector response  duration       share</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 3        A negative 26886.208 0.730146343</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 7        A positive  9071.648 0.246357932</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 5        A no_input   823.520 0.022364259</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 1        A  abstain    41.664 0.001131466</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 4        B negative 26886.208 0.730146343</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 8        B positive  8605.716 0.233704659</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 6        B no_input   823.520 0.022364259</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 2        B  abstain   507.596 0.013784739</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">tl_compare</span>(led, <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">policy =</span> <span class="st">&quot;one_to_one&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                  <span class="at">min_episode_time =</span> <span class="dv">30</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>cmp<span class="sc">$</span>table[cmp<span class="sc">$</span>table<span class="sc">$</span>metric <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;answer_coverage&quot;</span>, <span class="st">&quot;answered_sensitivity&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                                  <span class="st">&quot;full_capture&quot;</span>, <span class="st">&quot;episode_sensitivity&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>                                  <span class="st">&quot;false_alarms_per_known_hour&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>                                  <span class="st">&quot;burden_diff_pp&quot;</span>), ]</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;                         metric      own_A      own_B   shared_A   shared_B</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 1              answer_coverage  0.9765075  0.9638541  1.0000000  1.0000000</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 3         answered_sensitivity  0.9985668  0.9983698  0.9983698  0.9983698</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 5                 full_capture  0.9985668  0.8776914  0.9983698  0.9983698</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 7          episode_sensitivity  0.5000000  1.0000000  0.5000000  1.0000000</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 9  false_alarms_per_known_hour  7.0390941  8.0167461  7.3030698  8.3173851</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 14              burden_diff_pp 24.5687952 23.6593429 23.6593429 23.6593429</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>cmp<span class="sc">$</span>discarded[, <span class="fu">c</span>(<span class="st">&quot;detector&quot;</span>, <span class="st">&quot;known_time_discarded&quot;</span>, <span class="st">&quot;event_time_discarded&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>                  <span class="st">&quot;episodes_discarded&quot;</span>)]</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;   detector known_time_discarded event_time_discarded episodes_discarded</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 1        A             1330.996               28.676                  0</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 2        B             1330.996               28.676                  0</span></span></code></pre></div>
+<p>Restricting both policies to the time when both answered gives one
+comparison; reporting each on its own answered time and on the full
+period gives the others. The <code>discarded</code> table states what
+the shared comparison leaves out.</p>
+</div>
+<div id="look-at-the-time-behind-the-numbers" class="section level2">
+<h2>Look at the time behind the numbers</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># The shared ledger has the same rows as `led`; its reference-known rows are</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co"># the time used by the shared comparison.</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">plot</span>(led, <span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">4</span> <span class="sc">*</span> <span class="dv">3600</span>, <span class="at">time_scale =</span> <span class="dv">3600</span>, <span class="at">xlab =</span> <span class="st">&quot;hours&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>     <span class="at">include =</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">shared time</span><span class="st">`</span> <span class="ot">=</span> cmp<span class="sc">$</span>shared_ledger<span class="sc">$</span>reference <span class="sc">!=</span> <span class="st">&quot;unknown&quot;</span>))</span></code></pre></div>
+<p><img role="img" aria-label="Timeline of record 04015 showing reference AF, the responses of policies A and B, and the time included in the shared comparison." src="data:image/png;base64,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" alt="Timeline of record 04015 showing reference AF, the responses of policies A and B, and the time included in the shared comparison." /></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> cmp<span class="sc">$</span>own_match</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>fa <span class="ot">&lt;-</span> m<span class="sc">$</span>alarms[m<span class="sc">$</span>alarms<span class="sc">$</span>detector <span class="sc">==</span> <span class="st">&quot;B&quot;</span> <span class="sc">&amp;</span> m<span class="sc">$</span>alarms<span class="sc">$</span>status <span class="sc">==</span> <span class="st">&quot;false&quot;</span>, ]</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">head</span>(fa[, <span class="fu">c</span>(<span class="st">&quot;alarm_id&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;positive_time&quot;</span>)])</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;        alarm_id    start      end positive_time</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 79 04015:B:a003  740.624  779.584        38.960</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 80 04015:B:a004  820.720  857.544        36.824</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 81 04015:B:a005  912.008 1021.220       109.212</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 82 04015:B:a006 1092.208 1139.896        47.688</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 83 04015:B:a007 2339.996 2492.212       152.216</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 84 04015:B:a008 3066.616 3109.776        43.160</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="fu">tl_explain</span>(led, m, <span class="at">alarm =</span> fa<span class="sc">$</span>alarm_id[<span class="dv">1</span>])[, <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;reference&quot;</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>                                               <span class="st">&quot;response&quot;</span>, <span class="st">&quot;issued_at&quot;</span>)]</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;     start     end reference response issued_at</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 1 740.624 746.716  nonevent positive   740.624</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 2 746.716 751.948  nonevent positive   746.716</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 3 751.948 757.972  nonevent positive   751.948</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; 4 757.972 763.296  nonevent positive   757.972</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; 5 763.296 769.276  nonevent positive   763.296</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; 6 769.276 774.508  nonevent positive   769.276</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; 7 774.508 779.584  nonevent positive   774.508</span></span></code></pre></div>
+</div>
+<div id="wfdb-epicmp-conventions" class="section level2">
+<h2>WFDB epicmp conventions</h2>
+<p><code>wfdb_epicmp_af()</code> reproduces the AF statistics of the
+WFDB program <code>epicmp</code> for the conventions documented in its
+help page. It needs the responses as a WFDB test annotation file, which
+cannot represent abstention, so abstained time is written as non-AF.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.tst&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">write_wfdb_rhythm</span>(tmp, pred[pred<span class="sc">$</span>detector <span class="sc">==</span> <span class="st">&quot;B&quot;</span>, ], <span class="at">fs =</span> hea<span class="sc">$</span>fs)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">str</span>(<span class="fu">wfdb_epicmp_af</span>(atr, <span class="fu">read_wfdb_ann</span>(tmp), <span class="at">n_samples =</span> hea<span class="sc">$</span>n_samples,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                   <span class="at">fs =</span> hea<span class="sc">$</span>fs))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; List of 12</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;  $ STP          : int 7</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;  $ FN           : int 0</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;  $ PTP          : int 5</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;  $ FP           : int 82</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  $ ref_overlap  : num 52055</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  $ ref_duration : num 59309</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  $ test_overlap : num 52055</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;  $ test_duration: num 2086906</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;  $ ESe          : int 100</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt;  $ EPP          : int 6</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt;  $ DSe          : int 88</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt;  $ DPP          : int 2</span></span></code></pre></div>
+</div>
+<div id="uncertainty" class="section level2">
+<h2>Uncertainty</h2>
+<p>With many records, resample subjects, not seconds or episodes:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>cb <span class="ot">&lt;-</span> <span class="fu">tl_contributions</span>(led, cmp<span class="sc">$</span>own_match)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">tl_bootstrap</span>(cb, <span class="fu">c</span>(<span class="st">&quot;full_capture&quot;</span>, <span class="st">&quot;false_alarms_per_known_hour&quot;</span>), <span class="at">B =</span> <span class="dv">2000</span>)</span></code></pre></div>
+<p>A single record has one subject, so the bootstrap is not run
+here.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
